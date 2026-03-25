@@ -1,0 +1,142 @@
+import java.util.Scanner;
+import java.util.Timer;
+import java.util.TimerTask;
+
+public class QuizApplication {
+
+    static double score = 0;
+    static double negativeMark = 0.25;
+    static int totalQuestions = 10;
+
+    static long startTime;
+    static long[] questionTimes = new long[totalQuestions];
+
+    static String[] questions = {
+        "1. Which keyword is used to define a class in Java?",
+        "2. Which method is the entry point of a Java program?",
+        "3. Which data type is used to store decimal numbers?",
+        "4. Which operator is used for comparison in Java?",
+        "5. Which loop executes at least once?",
+        "6. Which keyword is used for inheritance in Java?",
+        "7. Which package contains the Scanner class?",
+        "8. Which symbol ends a Java statement?",
+        "9. Which of the following is not a primitive data type?",
+        "10. Which keyword is used to create an object?"
+    };
+
+    static String[][] options = {
+        {"A. define", "B. function", "C. class", "D. create"},
+        {"A. start()", "B. main()", "C. run()", "D. init()"},
+        {"A. int", "B. char", "C. double", "D. boolean"},
+        {"A. =", "B. ==", "C. :=", "D. equals"},
+        {"A. for", "B. while", "C. do-while", "D. switch"},
+        {"A. inherit", "B. extends", "C. implement", "D. super"},
+        {"A. java.io", "B. java.util", "C. java.lang", "D. java.net"},
+        {"A. :", "B. .", "C. ;", "D. ,"},
+        {"A. int", "B. float", "C. String", "D. char"},
+        {"A. class", "B. new", "C. create", "D. object"}
+    };
+
+    static char[] answers = {'C','B','C','B','C','B','B','C','C','B'};
+    static char[] userAnswers = new char[totalQuestions];
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine();
+
+        System.out.println("\nWelcome " + name);
+        System.out.println("You have 5 minutes to complete the quiz.");
+
+        startTime = System.currentTimeMillis();
+
+        // 5 minute timer
+        Timer timer = new Timer();
+        timer.schedule(new TimerTask() {
+            public void run() {
+                System.out.println("\n\nTime's Up! Auto Submitting...");
+                showResult();
+                System.exit(0);
+            }
+        }, 300000);
+
+        for (int i = 0; i < totalQuestions; i++) {
+
+            long questionStart = System.currentTimeMillis();
+
+            System.out.println("\n" + questions[i]);
+
+            for (int j = 0; j < options[i].length; j++) {
+                System.out.println(options[i][j]);
+            }
+
+            System.out.print("Enter answer (A/B/C/D): ");
+            char userAnswer = sc.next().toUpperCase().charAt(0);
+
+            userAnswers[i] = userAnswer;
+
+            long questionEnd = System.currentTimeMillis();
+            questionTimes[i] = questionEnd - questionStart;
+
+            if (userAnswer == answers[i])
+                score++;
+            else
+                score -= negativeMark;
+        }
+
+        timer.cancel();
+        showResult();
+        sc.close();
+    }
+
+    public static void showResult() {
+
+        long endTime = System.currentTimeMillis();
+        long totalTime = endTime - startTime;
+
+        if (score < 0)
+            score = 0;
+
+        double percentage = (score / totalQuestions) * 100;
+
+        System.out.println("\n=========== RESULT ===========");
+
+        for (int i = 0; i < totalQuestions; i++) {
+
+            long seconds = questionTimes[i] / 1000;
+
+            System.out.println("\n" + questions[i]);
+
+            for (int j = 0; j < options[i].length; j++) {
+                System.out.println(options[i][j]);
+            }
+
+            System.out.println("Your Answer: " + userAnswers[i]);
+            System.out.println("Correct Answer: " + answers[i]);
+
+            if (userAnswers[i] == answers[i])
+                System.out.println("Status: Correct");
+            else
+                System.out.println("Status: Wrong");
+
+            System.out.println("Time Taken: " + seconds + " seconds");
+        }
+
+        long totalSeconds = totalTime / 1000;
+
+        System.out.println("\nTotal Time Taken: " + totalSeconds + " seconds");
+        System.out.println("Final Score: " + score + "/" + totalQuestions);
+        System.out.println("Percentage: " + percentage + "%");
+
+        if (percentage >= 90)
+            System.out.println("Grade: A");
+        else if (percentage >= 75)
+            System.out.println("Grade: B");
+        else if (percentage >= 50)
+            System.out.println("Grade: C");
+        else
+            System.out.println("Grade: D");
+    }
+}
